@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECPKN 模拟器</title>
+  <link rel="icon" type="image/jpeg" href="beihang-emblem.jpg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="node_modules/lucide/dist/umd/lucide.min.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="academics.js"></script>
+  <script defer src="events.js"></script>
+  <script defer src="mentors.js"></script>
+  <script defer src="colle.js"></script>
+  <script defer src="campus.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1><i data-lucide="send"></i><b>ECPKN</b> 模拟器</h1>
+    <img class="school-marks" src="ecpkn-logo.png" width="1046" height="133" alt="北京航空航天大学 · 中法工程师学院">
+    <nav>
+      <button class="open-album" type="button" title="校园相册"><i data-lucide="images"></i>校园相册</button>
+      <button class="playing" id="archives" type="button"><i data-lucide="book-open"></i>学籍档案</button>
+      <button class="playing" id="contacts" type="button"><i data-lucide="users"></i>同学录</button>
+      <button class="playing" id="momentsButton" type="button" title="朋友圈"><i data-lucide="message-circle"></i>朋友圈</button>
+      <button id="saves" type="button"><i data-lucide="folder-open"></i>存档</button>
+      <button id="restartButton" class="playing" type="button" title="重新开档" aria-label="重新开档"><i data-lucide="rotate-ccw"></i></button>
+    </nav>
+  </header>
+  <main>
+    <section id="setupScreen">
+      <div class="opening">
+        <div class="dialogue">
+          <strong><i data-lucide="book-open"></i> 综合法语 · 第一课</strong>
+          <p>Bonjour ! Comment tu t’appelles ?</p>
+          <span>老师把点名册翻到下一页。轮到你了，你的法语名是？</span>
+        </div>
+      </div>
+      <div class="paper">
+        <div class="sheet-title"><div><small>FICHE D’INSCRIPTION</small><h2>新生档案</h2></div><b class="stamp">PROMO<br>2023</b></div>
+        <div class="identity">
+          <label for="nameInput">法语名</label>
+          <div class="name-field"><input id="nameInput" maxlength="18" placeholder="Je m’appelle…" autocomplete="off">
+            <button type="button" id="randomNameButton" title="随机法语名" aria-label="随机法语名"><i data-lucide="dices"></i></button>
+          </div>
+          <span>性别</span>
+          <div class="options">
+            <div class="segmented">
+              <label><input type="radio" name="gender" value="male" checked><span>男</span></label>
+              <label><input type="radio" name="gender" value="female"><span>女</span></label>
+            </div>
+            <label class="league"><input id="leagueToggle" type="checkbox">团员 <small>2 点</small></label>
+          </div>
+        </div>
+        <div class="section-title"><h3><i data-lucide="sliders-horizontal"></i>能力分配</h3><span class="budget">剩余 <b id="pointsLeft">12</b> / 12</span></div>
+        <div class="presets">
+          <button data-preset="balanced">均衡发展</button>
+          <button data-preset="science">数理专长</button>
+          <button data-preset="language">语言达人</button>
+          <button data-preset="clear" title="重置加点" aria-label="重置加点"><i data-lucide="rotate-ccw"></i></button>
+        </div>
+        <div id="pointGrid"></div>
+        <div class="start-options">
+          <button id="startButton" class="primary"><span>开始自我介绍</span><i data-lucide="arrow-right"></i></button>
+          <button id="directStart"><i data-lucide="fast-forward"></i>直达大二上</button>
+        </div>
+      </div>
+    </section>
+    <section id="gameScreen" class="hidden">
+      <div class="left-column">
+      <aside class="profile">
+        <div class="identity-strip">
+          <img id="profileScene" alt="">
+          <button class="open-album" type="button" title="校园相册" aria-label="校园相册"><i data-lucide="images"></i></button>
+          <div id="avatar"></div><div><h2 id="playerName"></h2><div id="leagueStatus"></div></div>
+        </div>
+        <div class="meters" id="meters"></div>
+        <div id="pePanel"></div>
+      </aside>
+      <section class="plan">
+        <div class="section-title"><h3><i data-lucide="flag"></i>本周目标</h3><span id="questCount"></span></div>
+        <div id="quest"></div>
+      </section>
+      </div>
+      <div class="center-column">
+      <section class="week">
+        <div class="section-title">
+          <h2><i data-lucide="calendar-days"></i><span id="semesterName"></span><span id="weekName"></span></h2>
+          <small id="termLabel"></small>
+          <button id="examPlan" title="考表和复习" aria-label="考表和复习"><i data-lucide="calendar-range"></i>考表</button>
+          <button id="weekToggle" aria-expanded="false" aria-controls="courses">展开全周</button>
+        </div>
+        <div class="courses" id="courses"></div>
+        <div id="upcoming"></div>
+      </section>
+      <section class="actions">
+        <div class="section-title"><h2><i data-lucide="compass"></i>课余行动</h2><div id="slots"></div></div>
+        <p id="weekNarrative"></p>
+        <div id="actionGrid"></div>
+      </section>
+      </div>
+      <div class="right-column">
+      <section class="news">
+        <div class="section-title"><h3><i data-lucide="bell"></i>重要事件</h3>
+          <button id="expandImportantButton" title="放大查看重要事件" aria-label="放大查看重要事件"><i data-lucide="maximize-2"></i></button></div>
+        <div id="importantEvents"></div>
+      </section>
+      <section class="journal">
+        <div class="section-title"><h3><i data-lucide="notebook-pen"></i>传闻与日志</h3>
+          <button id="expandLogButton" title="放大查看传闻与日志" aria-label="放大查看传闻与日志"><i data-lucide="maximize-2"></i></button></div>
+        <ol id="logList" aria-live="polite"></ol>
+      </section>
+      </div>
+    </section>
+    <section id="endingScreen" class="paper hidden">
+      <small>FIN · 2023 / 2024</small>
+      <h2 id="endingTitle"></h2>
+      <p id="endingText"></p>
+      <div id="endingStats"></div>
+      <button id="endingRecords"><i data-lucide="book-open"></i>查看学年成绩与排名</button>
+      <button id="endingFreshmen" hidden><i data-lucide="users-round"></i>查看新生成绩</button>
+      <button class="primary" id="endingRestartButton">重新开档</button>
+    </section>
+  </main>
+
+  <dialog id="colleSheet" aria-labelledby="colleTitle" closedby="none">
+    <div class="sheet-banner">
+      <i data-lucide="sheet"></i>
+      <div><h3 id="colleTitle"></h3><span>数学教研室 · 2023 级共享工作簿</span></div>
+      <button id="leaveSheet" aria-label="关闭" hidden><i data-lucide="x"></i></button>
+    </div>
+    <section id="colleIntro"></section>
+    <div class="sheet-toolbar" id="sheetToolbar"></div>
+    <div id="seatGrid"></div>
+    <div id="sheetFoot"></div>
+  </dialog>
+  <dialog id="freshmen" aria-labelledby="freshmenTitle">
+    <div class="modal-head">
+      <h3 id="freshmenTitle"><i data-lucide="users-round"></i>2024 级</h3>
+      <button data-close aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <div id="freshmanTabs"></div>
+    <div id="freshmanFilter">
+      <select aria-label="筛选小班" id="freshmanClass"></select>
+      <input type="search" id="freshmanSearch" aria-label="搜索新生" placeholder="法语名或学号">
+    </div>
+    <div id="freshmanBody"></div>
+  </dialog>
+  <dialog id="moments" aria-labelledby="momentsTitle">
+    <div class="modal-head">
+      <h3 id="momentsTitle"><i data-lucide="message-circle"></i>朋友圈</h3>
+      <button data-close aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <div id="momentsList"></div>
+  </dialog>
+  <dialog id="album" aria-labelledby="albumTitle">
+    <div class="modal-head">
+      <h3 id="albumTitle"><i data-lucide="images"></i>校园相册</h3>
+      <button data-close aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <a id="albumFull" target="_blank" rel="noopener" title="查看高清大图" aria-label="在新标签页查看高清大图">
+      <img id="albumPhoto" alt="">
+      <i data-lucide="expand" aria-hidden="true"></i>
+    </a>
+    <div class="album-caption">
+      <div aria-live="polite"><strong id="photoCaption"></strong><small id="photoCount"></small></div>
+      <button id="prevPhoto" title="上一张" aria-label="上一张"><i data-lucide="chevron-left"></i></button>
+      <button id="nextPhoto" title="下一张" aria-label="下一张"><i data-lucide="chevron-right"></i></button>
+    </div>
+  </dialog>
+  <dialog id="choicePanel" class="hidden" aria-labelledby="choiceTitle">
+    <div class="modal-head"><h3 id="choiceTitle"></h3></div>
+    <img id="choicePhoto" alt="" hidden>
+    <p id="choiceText"></p>
+    <div id="choiceButtons"></div>
+  </dialog>
+  <dialog id="feedModal" aria-labelledby="feedModalTitle">
+    <div class="modal-head"><h3 id="feedModalTitle"></h3>
+      <button id="feedModalClose" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div id="feedModalBody"></div>
+  </dialog>
+  <dialog id="socialModal" aria-label="同学录">
+    <div class="modal-head"><h3>同学录</h3><button id="socialModalClose" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div class="social-toolbar">
+      <input type="search" id="socialSearchInput" placeholder="姓名、学号或标签" aria-label="搜索同学">
+      <select id="socialFilterSelect" aria-label="筛选同学">
+        <option value="all">全部</option><option value="close">好感高</option>
+        <option value="classmate">同班 / 分层</option><option value="roommate">室友</option>
+        <option value="exchange">法国交换生</option>
+      </select>
+    </div>
+    <div id="socialModalList"></div>
+  </dialog>
+  <dialog id="archivePanel" aria-label="学籍档案">
+    <div class="modal-head"><h3>学籍档案</h3><button aria-label="关闭" data-close><i data-lucide="x"></i></button></div>
+    <div class="tabs"><button data-pane="school">成绩</button><button data-pane="dormList">宿舍</button>
+      <button data-pane="rosterList">班级</button><button data-pane="relationshipList">关系</button><button data-pane="exchangeList">年级</button></div>
+    <div class="pane" id="school"><p>保研资格：<span id="recommendStatus"></span></p><div id="records"></div></div>
+    <div class="pane" id="dormList"></div><div class="pane" id="rosterList"></div>
+    <div class="pane" id="relationshipList"></div><div class="pane" id="exchangeList"></div>
+  </dialog>
+  <dialog id="savePanel" aria-label="游戏存档">
+    <div class="modal-head"><h3>游戏存档</h3><button data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div id="saveHint" role="status"></div><div id="saveSlots"></div>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
